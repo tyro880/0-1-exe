@@ -28,6 +28,7 @@ class FloatingBar(QWidget):
         self.memory_value = 0
         self.cpu_history = []
         self.memory_history = []
+        self.dark_theme = True
         
         self.setup_ui()
         self.apply_theme()
@@ -83,7 +84,8 @@ class FloatingBar(QWidget):
         layout.addWidget(tip_label)
         
     def apply_theme(self):
-        pass
+        self.dark_theme = self.settings_manager.get_setting('dark_theme', True)
+        self.update()
         
     def on_data_updated(self, data):
         self.cpu_value = data['cpu']
@@ -112,8 +114,14 @@ class FloatingBar(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         
         rect = self.rect()
-        painter.setBrush(QColor(30, 30, 40, 230))
-        painter.setPen(QPen(QColor(60, 60, 80), 1))
+        
+        if self.dark_theme:
+            painter.setBrush(QColor(30, 30, 40, 230))
+            painter.setPen(QPen(QColor(60, 60, 80), 1))
+        else:
+            painter.setBrush(QColor(245, 245, 245, 230))
+            painter.setPen(QPen(QColor(200, 200, 200), 1))
+            
         painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), 8, 8)
         
     def mousePressEvent(self, event):

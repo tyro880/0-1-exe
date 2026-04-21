@@ -135,3 +135,54 @@ class TrendChartWidget(QWidget):
             self.value_label.setText(f"当前值: {current_value / 1024 / 1024:.2f} MB/s")
         else:
             self.value_label.setText(f"当前值: {current_value:.1f} {unit}")
+
+
+class NetworkChartWidget(QWidget):
+    def __init__(self, title, color, parent=None):
+        super().__init__(parent)
+        self.title = title
+        self.color = color
+        
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(5, 5, 5, 5)
+        
+        title_label = QLabel(title)
+        title_label.setStyleSheet(f"color: {color}; font-weight: bold; font-size: 14px;")
+        layout.addWidget(title_label)
+        
+        self.plot_widget = pg.PlotWidget()
+        self.plot_widget.setBackground('#1a1a2e')
+        self.plot_widget.showGrid(x=True, y=True, alpha=0.3)
+        self.plot_widget.setMouseEnabled(x=False, y=False)
+        self.plot_widget.setMenuEnabled(False)
+        self.plot_widget.hideAxis('bottom')
+        
+        self.send_line = self.plot_widget.plot(pen=pg.mkPen(color='#FF6B6B', width=2), name='上传')
+        self.recv_line = self.plot_widget.plot(pen=pg.mkPen(color='#4ECDC4', width=2), name='下载')
+        
+        layout.addWidget(self.plot_widget)
+        
+        self.value_label = QLabel("上传: 0 MB/s | 下载: 0 MB/s")
+        self.value_label.setStyleSheet(f"color: {color}; font-size: 12px;")
+        layout.addWidget(self.value_label)
+        
+    def update_data(self, send_data, recv_data, current_send, current_recv):
+        if not send_data or not recv_data:
+            return
+            
+        x = list(range(len(send_data)))
+        
+        self.send_line.setData(x, [s / 1024 / 1024 for s in send_data])
+        self.recv_line.setData(x, [r / 1024 / 1024 for r in recv_data])
+        
+        max_value = max(
+            max(send_data) / 1024 / 1024 if send_data else 0,
+            max(recv_data) / 1024 / 1024 if recv_data else 0
+        )
+        if max_value > 0:
+            self.plot_widget.setYRange(0, max_value * 1.2)
+        
+        self.value_label.setText(
+            f"上传: {current_send / 1024 / 1024:.2f} MB/s | "
+            f"下载: {current_recv / 1024 / 1024:.2f} MB/s"
+        )

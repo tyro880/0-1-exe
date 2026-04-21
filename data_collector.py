@@ -1,7 +1,23 @@
+import os
+import sys
 import psutil
 import time
 from collections import deque
 from PyQt6.QtCore import QThread, pyqtSignal
+
+
+def get_system_drive():
+    if sys.platform.startswith('win'):
+        drive, _ = os.path.splitdrive(sys.executable)
+        if drive:
+            return drive + '\\'
+        partitions = psutil.disk_partitions()
+        for p in partitions:
+            if 'fixed' in p.opts.lower() and p.mountpoint:
+                return p.mountpoint
+        return 'C:\\'
+    else:
+        return '/'
 
 
 class RingBuffer:
@@ -54,7 +70,8 @@ class DataCollector(QThread):
         cpu_percent = psutil.cpu_percent(interval=None)
         memory = psutil.virtual_memory()
         memory_percent = memory.percent
-        disk = psutil.disk_usage('/')
+        system_drive = get_system_drive()
+        disk = psutil.disk_usage(system_drive)
         disk_percent = disk.percent
         
         current_net_io = psutil.net_io_counters()
