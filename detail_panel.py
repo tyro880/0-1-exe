@@ -13,8 +13,8 @@ class DetailPanel(QWidget):
         self.settings_manager = settings_manager
         
         self.setWindowTitle("系统监控 - 详细面板")
-        self.setMinimumSize(800, 750)
-        self.resize(800, 750)
+        self.setMinimumSize(850, 850)
+        self.resize(850, 850)
         
         self.setup_ui()
         self.apply_theme()
@@ -32,41 +32,45 @@ class DetailPanel(QWidget):
     def setup_ui(self):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(15, 15, 15, 15)
-        main_layout.setSpacing(15)
+        main_layout.setSpacing(10)
         
         title_label = QLabel("系统监控 - 详细面板")
         title_label.setFont(QFont("Microsoft YaHei", 16, QFont.Weight.Bold))
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_layout.addWidget(title_label)
         
-        charts_layout = QGridLayout()
-        charts_layout.setSpacing(15)
+        charts_container = QWidget()
+        charts_container.setFixedHeight(340)
+        charts_layout = QGridLayout(charts_container)
+        charts_layout.setContentsMargins(0, 0, 0, 0)
+        charts_layout.setSpacing(10)
         
         self.cpu_chart = TrendChartWidget("CPU 使用率", "#64B5F6")
-        self.cpu_chart.setMaximumHeight(150)
+        self.cpu_chart.setMaximumHeight(160)
         charts_layout.addWidget(self.cpu_chart, 0, 0)
         
         self.memory_chart = TrendChartWidget("内存使用率", "#81C784")
-        self.memory_chart.setMaximumHeight(150)
+        self.memory_chart.setMaximumHeight(160)
         charts_layout.addWidget(self.memory_chart, 0, 1)
         
         self.disk_chart = TrendChartWidget("磁盘使用率", "#FFB74D")
-        self.disk_chart.setMaximumHeight(150)
+        self.disk_chart.setMaximumHeight(160)
         charts_layout.addWidget(self.disk_chart, 1, 0)
         
         self.network_chart = NetworkChartWidget("网络流量", "#BA68C8")
-        self.network_chart.setMaximumHeight(150)
+        self.network_chart.setMaximumHeight(160)
         charts_layout.addWidget(self.network_chart, 1, 1)
         
-        main_layout.addLayout(charts_layout)
+        main_layout.addWidget(charts_container)
         
         processes_label = QLabel("Top 20 进程 (按 CPU 排序)")
         processes_label.setFont(QFont("Microsoft YaHei", 12, QFont.Weight.Bold))
         main_layout.addWidget(processes_label)
         
         self.process_list = ProcessListWidget()
-        self.process_list.setMinimumHeight(300)
-        main_layout.addWidget(self.process_list, 2)
+        self.process_list.setMinimumHeight(380)
+        self.process_list.setMaximumHeight(600)
+        main_layout.addWidget(self.process_list, 1)
         
     def apply_theme(self):
         dark_theme = self.settings_manager.get_setting('dark_theme', True)
