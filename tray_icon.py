@@ -36,8 +36,8 @@ class SystemTrayIcon(QSystemTrayIcon):
         painter.setPen(QColor(255, 255, 255))
         font = QFont("Arial", 14, QFont.Weight.Bold)
         painter.setFont(font)
-        painter.drawText(pixmap.rect(), "M", 
-                         int(Qt.AlignmentFlag.AlignCenter) | int(Qt.AlignmentFlag.AlignVCenter))
+        painter.drawText(pixmap.rect(), 
+                         int(Qt.AlignmentFlag.AlignCenter) | int(Qt.AlignmentFlag.AlignVCenter), "M")
         
         painter.end()
         

@@ -19,6 +19,8 @@ class SystemMonitorApp:
         self.floating_bar.show()
         self.tray_icon.show()
         
+        self.data_collector.start()
+        
         self.floating_bar.on_detail_requested.connect(self._on_show_detail)
         self.tray_icon.on_show_floating.connect(self._on_show_floating)
         

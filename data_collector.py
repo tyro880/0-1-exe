@@ -67,26 +67,41 @@ class DataCollector(QThread):
             time.sleep(self.sample_interval)
             
     def collect_data(self):
-        cpu_percent = psutil.cpu_percent(interval=None)
-        memory = psutil.virtual_memory()
-        memory_percent = memory.percent
-        system_drive = get_system_drive()
-        disk = psutil.disk_usage(system_drive)
-        disk_percent = disk.percent
-        
-        current_net_io = psutil.net_io_counters()
-        current_time = time.time()
-        time_diff = current_time - self.last_net_time
-        
-        if time_diff > 0:
-            bytes_sent_rate = (current_net_io.bytes_sent - self.last_net_io.bytes_sent) / time_diff
-            bytes_recv_rate = (current_net_io.bytes_recv - self.last_net_io.bytes_recv) / time_diff
-        else:
+        try:
+            cpu_percent = psutil.cpu_percent(interval=None)
+        except:
+            cpu_percent = 0
+            
+        try:
+            memory = psutil.virtual_memory()
+            memory_percent = memory.percent
+        except:
+            memory_percent = 0
+            
+        try:
+            system_drive = get_system_drive()
+            disk = psutil.disk_usage(system_drive)
+            disk_percent = disk.percent
+        except:
+            disk_percent = 0
+            
+        try:
+            current_net_io = psutil.net_io_counters()
+            current_time = time.time()
+            time_diff = current_time - self.last_net_time
+            
+            if time_diff > 0:
+                bytes_sent_rate = (current_net_io.bytes_sent - self.last_net_io.bytes_sent) / time_diff
+                bytes_recv_rate = (current_net_io.bytes_recv - self.last_net_io.bytes_recv) / time_diff
+            else:
+                bytes_sent_rate = 0
+                bytes_recv_rate = 0
+                
+            self.last_net_io = current_net_io
+            self.last_net_time = current_time
+        except:
             bytes_sent_rate = 0
             bytes_recv_rate = 0
-            
-        self.last_net_io = current_net_io
-        self.last_net_time = current_time
         
         self.cpu_buffer.append(cpu_percent)
         self.memory_buffer.append(memory_percent)
