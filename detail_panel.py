@@ -13,8 +13,8 @@ class DetailPanel(QWidget):
         self.settings_manager = settings_manager
         
         self.setWindowTitle("系统监控 - 详细面板")
-        self.setMinimumSize(800, 600)
-        self.resize(800, 600)
+        self.setMinimumSize(800, 750)
+        self.resize(800, 750)
         
         self.setup_ui()
         self.apply_theme()
@@ -43,15 +43,19 @@ class DetailPanel(QWidget):
         charts_layout.setSpacing(15)
         
         self.cpu_chart = TrendChartWidget("CPU 使用率", "#64B5F6")
+        self.cpu_chart.setMaximumHeight(150)
         charts_layout.addWidget(self.cpu_chart, 0, 0)
         
         self.memory_chart = TrendChartWidget("内存使用率", "#81C784")
+        self.memory_chart.setMaximumHeight(150)
         charts_layout.addWidget(self.memory_chart, 0, 1)
         
         self.disk_chart = TrendChartWidget("磁盘使用率", "#FFB74D")
+        self.disk_chart.setMaximumHeight(150)
         charts_layout.addWidget(self.disk_chart, 1, 0)
         
         self.network_chart = NetworkChartWidget("网络流量", "#BA68C8")
+        self.network_chart.setMaximumHeight(150)
         charts_layout.addWidget(self.network_chart, 1, 1)
         
         main_layout.addLayout(charts_layout)
@@ -61,7 +65,8 @@ class DetailPanel(QWidget):
         main_layout.addWidget(processes_label)
         
         self.process_list = ProcessListWidget()
-        main_layout.addWidget(self.process_list, 1)
+        self.process_list.setMinimumHeight(300)
+        main_layout.addWidget(self.process_list, 2)
         
     def apply_theme(self):
         dark_theme = self.settings_manager.get_setting('dark_theme', True)
