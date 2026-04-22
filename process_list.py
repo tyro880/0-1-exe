@@ -22,7 +22,72 @@ class ProcessListWidget(QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setAlternatingRowColors(True)
+        self.table.setStyleSheet("""
+            QTableWidget {
+                background-color: #1a1a2e;
+                border: none;
+                gridline-color: #2d2d44;
+                selection-background-color: #334155;
+                selection-color: #e2e8f0;
+            }
+            QTableWidget::item {
+                background-color: #1e293b;
+                color: #e2e8f0;
+                padding: 5px;
+                border-bottom: 1px solid #2d2d44;
+            }
+            QTableWidget::item:selected {
+                background-color: #334155;
+                color: #e2e8f0;
+            }
+            QTableWidget::item:hover {
+                background-color: #2d3748;
+                color: #e2e8f0;
+            }
+            QHeaderView::section {
+                background-color: #0f172a;
+                color: #e2e8f0;
+                padding: 8px;
+                border: none;
+                border-bottom: 2px solid #334155;
+                font-weight: bold;
+            }
+            QHeaderView::section:hover {
+                background-color: #1e293b;
+            }
+            QScrollBar:vertical {
+                background-color: #1a1a2e;
+                width: 12px;
+                margin: 0px;
+            }
+            QScrollBar::handle:vertical {
+                background-color: #334155;
+                min-height: 20px;
+                border-radius: 6px;
+            }
+            QScrollBar::handle:vertical:hover {
+                background-color: #475569;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
+            }
+            QScrollBar:horizontal {
+                background-color: #1a1a2e;
+                height: 12px;
+                margin: 0px;
+            }
+            QScrollBar::handle:horizontal {
+                background-color: #334155;
+                min-width: 20px;
+                border-radius: 6px;
+            }
+            QScrollBar::handle:horizontal:hover {
+                background-color: #475569;
+            }
+            QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+                width: 0px;
+            }
+        """)
         
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
