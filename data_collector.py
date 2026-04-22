@@ -3,7 +3,7 @@ import sys
 import psutil
 import time
 from collections import deque
-from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtCore import QThread, pyqtSignal, QMutex, QMutexLocker
 
 
 def get_system_drive():
@@ -45,6 +45,7 @@ class DataCollector(QThread):
         super().__init__()
         self.settings_manager = settings_manager
         self.is_running = True
+        self.mutex = QMutex()
         
         self.cpu_buffer = RingBuffer(60)
         self.memory_buffer = RingBuffer(60)
@@ -59,7 +60,15 @@ class DataCollector(QThread):
         self.cpu_threshold = self.settings_manager.get_setting('cpu_threshold', 80)
         self.sample_interval = self.settings_manager.get_setting('sample_interval', 1)
         
-        self.process_list = []
+        self._process_list = []
+        self._current_data = {
+            'cpu_history': [],
+            'memory_history': [],
+            'disk_history': [],
+            'network_send_history': [],
+            'network_recv_history': [],
+            'processes': []
+        }
         
     def run(self):
         while self.is_running:
@@ -113,21 +122,22 @@ class DataCollector(QThread):
         
         self.update_process_list()
         
-        data = {
-            'cpu': cpu_percent,
-            'memory': memory_percent,
-            'disk': disk_percent,
-            'network_send': bytes_sent_rate,
-            'network_recv': bytes_recv_rate,
-            'cpu_history': self.cpu_buffer.get_all(),
-            'memory_history': self.memory_buffer.get_all(),
-            'disk_history': self.disk_buffer.get_all(),
-            'network_send_history': self.network_send_buffer.get_all(),
-            'network_recv_history': self.network_recv_buffer.get_all(),
-            'processes': self.process_list
-        }
+        with QMutexLocker(self.mutex):
+            self._current_data = {
+                'cpu': cpu_percent,
+                'memory': memory_percent,
+                'disk': disk_percent,
+                'network_send': bytes_sent_rate,
+                'network_recv': bytes_recv_rate,
+                'cpu_history': self.cpu_buffer.get_all().copy(),
+                'memory_history': self.memory_buffer.get_all().copy(),
+                'disk_history': self.disk_buffer.get_all().copy(),
+                'network_send_history': self.network_send_buffer.get_all().copy(),
+                'network_recv_history': self.network_recv_buffer.get_all().copy(),
+                'processes': [p.copy() for p in self._process_list]
+            }
         
-        self.data_updated.emit(data)
+        self.data_updated.emit(self._current_data)
         
     def check_cpu_alert(self, cpu_percent):
         self.cpu_threshold = self.settings_manager.get_setting('cpu_threshold', 80)
@@ -156,17 +166,19 @@ class DataCollector(QThread):
                 pass
                 
         processes.sort(key=lambda x: x['cpu_percent'], reverse=True)
-        self.process_list = processes[:20]
+        with QMutexLocker(self.mutex):
+            self._process_list = processes[:20]
         
     def get_current_data(self):
-        return {
-            'cpu_history': self.cpu_buffer.get_all(),
-            'memory_history': self.memory_buffer.get_all(),
-            'disk_history': self.disk_buffer.get_all(),
-            'network_send_history': self.network_send_buffer.get_all(),
-            'network_recv_history': self.network_recv_buffer.get_all(),
-            'processes': self.process_list
-        }
+        with QMutexLocker(self.mutex):
+            return {
+                'cpu_history': self.cpu_buffer.get_all().copy(),
+                'memory_history': self.memory_buffer.get_all().copy(),
+                'disk_history': self.disk_buffer.get_all().copy(),
+                'network_send_history': self.network_send_buffer.get_all().copy(),
+                'network_recv_history': self.network_recv_buffer.get_all().copy(),
+                'processes': [p.copy() for p in self._process_list]
+            }
         
     def stop(self):
         self.is_running = False

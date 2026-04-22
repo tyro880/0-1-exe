@@ -21,10 +21,6 @@ class DetailPanel(QWidget):
         
         self.data_collector.data_updated.connect(self.on_data_updated)
         
-        self.update_timer = QTimer(self)
-        self.update_timer.timeout.connect(self.manual_update)
-        self.update_timer.start(3000)
-        
         initial_data = self.data_collector.get_current_data()
         if initial_data['cpu_history']:
             self.update_display(initial_data)
@@ -85,37 +81,6 @@ class DetailPanel(QWidget):
                     border-radius: 8px;
                     border: 1px solid #0f3460;
                 }
-                QTableWidget {
-                    background-color: #16213e;
-                    border: 1px solid #0f3460;
-                    gridline-color: #0f3460;
-                }
-                QTableWidget::item {
-                    padding: 5px;
-                }
-                QTableWidget::item:selected {
-                    background-color: #0f3460;
-                }
-                QHeaderView::section {
-                    background-color: #0f3460;
-                    color: #e0e0e0;
-                    padding: 5px;
-                    border: none;
-                    font-weight: bold;
-                }
-                QScrollBar:vertical {
-                    background-color: #1a1a2e;
-                    width: 12px;
-                    border-radius: 6px;
-                }
-                QScrollBar::handle:vertical {
-                    background-color: #0f3460;
-                    border-radius: 6px;
-                    min-height: 20px;
-                }
-                QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                    height: 0px;
-                }
             """)
         else:
             self.setStyleSheet("""
@@ -128,31 +93,10 @@ class DetailPanel(QWidget):
                     border-radius: 8px;
                     border: 1px solid #e0e0e0;
                 }
-                QTableWidget {
-                    background-color: #ffffff;
-                    border: 1px solid #e0e0e0;
-                    gridline-color: #e0e0e0;
-                }
-                QTableWidget::item {
-                    padding: 5px;
-                }
-                QTableWidget::item:selected {
-                    background-color: #e3f2fd;
-                }
-                QHeaderView::section {
-                    background-color: #f5f5f5;
-                    color: #333;
-                    padding: 5px;
-                    border: none;
-                    font-weight: bold;
-                }
             """)
             
     def on_data_updated(self, data):
         self.update_display(data)
-        
-    def manual_update(self):
-        pass
         
     def update_display(self, data):
         cpu_history = data.get('cpu_history', [])
@@ -177,5 +121,4 @@ class DetailPanel(QWidget):
         self.process_list.update_processes(processes)
         
     def closeEvent(self, event):
-        self.update_timer.stop()
         event.accept()
